@@ -103,21 +103,29 @@ def contact():
 @public_bp.route("/book", methods=["GET", "POST"])
 def book():
     form = AppointmentForm()
+    available_doctors = Doctor.query.filter_by(is_available=True).order_by(Doctor.name).all()
     form.doctor_id.choices = [
-        (doctor.id, f"Dr. {doctor.name} - {doctor.specialization}")
-        for doctor in Doctor.query.filter_by(is_available=True).order_by(Doctor.name).all()
+        (doctor.id, f"{doctor.name} - {doctor.specialization}")
+        for doctor in available_doctors
     ]
     selected_doctor_id = request.form.get("doctor_id", type=int) or request.args.get("doctor", type=int)
+    if not selected_doctor_id and available_doctors:
+        selected_doctor_id = available_doctors[0].id
     if selected_doctor_id:
         form.doctor_id.data = selected_doctor_id
     selected_doctor = db.session.get(Doctor, selected_doctor_id) if selected_doctor_id else None
     if selected_doctor:
-        available_dates = doctor_available_dates(selected_doctor)
+        available_dates = [
+            item for item in doctor_available_dates(selected_doctor)
+            if doctor_time_slots(selected_doctor, item)
+        ]
         form.preferred_date.choices = [
             (item.isoformat(), item.strftime("%A, %d %B %Y"))
             for item in available_dates
         ]
-        selected_date_value = request.form.get("preferred_date") or ""
+        selected_date_value = request.form.get("preferred_date") or (
+            available_dates[0].isoformat() if available_dates else ""
+        )
         if selected_date_value:
             try:
                 selected_date = date.fromisoformat(selected_date_value)
@@ -205,9 +213,14 @@ def doctor_availability(doctor_id):
     doctor = db.session.get(Doctor, doctor_id)
     if doctor is None or not doctor.is_available:
         return {"dates": [], "slots": []}
+    candidate_dates = doctor_available_dates(doctor)
+    usable_dates = [
+        item for item in candidate_dates
+        if doctor_time_slots(doctor, item)
+    ]
     dates = [
         {"value": item.isoformat(), "label": item.strftime("%A, %d %B %Y")}
-        for item in doctor_available_dates(doctor)
+        for item in usable_dates
     ]
     selected_date = request.args.get("date")
     slots = []

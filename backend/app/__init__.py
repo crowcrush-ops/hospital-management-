@@ -56,6 +56,16 @@ def create_app(config_object=None):
     app.register_blueprint(reception_bp)
     app.register_blueprint(admin_bp)
 
+    def doctor_display_name(value):
+        name = str(value or "").strip()
+        if name.lower().startswith("dr."):
+            return name
+        if name.lower().startswith("dr "):
+            return f"Dr. {name[3:].strip()}"
+        return f"Dr. {name}" if name else ""
+
+    app.jinja_env.globals["doctor_display_name"] = doctor_display_name
+
     @app.cli.command("init-db")
     def init_db_command():
         db.create_all()

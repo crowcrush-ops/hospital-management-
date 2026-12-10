@@ -75,7 +75,7 @@ def doctor_form(doctor_id=None):
         return redirect(url_for("reception.dashboard"))
     doctor = db.session.get(Doctor, doctor_id) if doctor_id else None
     form = DoctorForm(obj=doctor)
-    form.department_id.choices = [(d.id, d.name) for d in Department.query.filter_by(is_active=True).order_by(Department.name)]
+    form.department_id.choices = [(d.id, d.name) for d in Department.query.order_by(Department.name)]
     if form.validate_on_submit():
         if doctor is None:
             doctor = Doctor()
@@ -106,6 +106,19 @@ def departments():
     if current_user.role not in ("admin", "administrator"):
         return redirect(url_for("reception.dashboard"))
     return render_template("reception/departments.html", departments=Department.query.order_by(Department.name).all())
+
+
+@admin_bp.route("/departments/<int:department_id>/toggle", methods=["POST"])
+@login_required
+def toggle_department(department_id):
+    if current_user.role not in ("admin", "administrator"):
+        return redirect(url_for("reception.dashboard"))
+    department = db.session.get(Department, department_id)
+    if department:
+        department.is_active = not department.is_active
+        db.session.commit()
+        flash("Department status updated.", "success")
+    return redirect(url_for("admin.departments"))
 
 
 @admin_bp.route("/departments/new", methods=["GET", "POST"])

@@ -1,1 +1,56 @@
-{% extends "base.html" %}{% block title %}Departments | AsterCare{% endblock %}{% block content %}<main class="dashboard-layout"><aside class="dashboard-sidebar"><a class="brand brand-light sidebar-brand" href="{{ url_for('reception.dashboard') }}"><span class="brand-mark"><i class="bi bi-plus-lg"></i></span><span><strong>AsterCare</strong><small>HOSPITAL</small></span></a><nav><a href="{{ url_for('reception.dashboard') }}"><i class="bi bi-grid"></i>Dashboard</a><a class="active" href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i>Departments</a></nav></aside><section class="dashboard-main"><div class="dashboard-top"><div><span>Administration</span><h1>Departments</h1></div><a class="btn btn-primary" href="{{ url_for('admin.department_form') }}">Add department</a></div><section class="dashboard-card mt-4"><div class="table-responsive"><table class="table appointment-table"><thead><tr><th>Department</th><th>Description</th><th>Doctors</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for department in departments %}<tr><td><strong>{{ department.name }}</strong></td><td>{{ department.description or '—' }}</td><td>{{ department.doctors|length }}</td><td><span class="status {{ 'status-confirmed' if department.is_active else 'status-cancelled' }}">{{ 'Active' if department.is_active else 'Inactive' }}</span></td><td><a class="icon-action" href="{{ url_for('admin.department_form', department_id=department.id) }}"><i class="bi bi-pencil"></i></a></td></tr>{% else %}<tr><td colspan="5" class="text-center py-5">No departments found.</td></tr>{% endfor %}</tbody></table></div></section></section></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Departments | AsterCare{% endblock %}
+{% block content %}
+<main class="dashboard-layout">
+  <aside class="dashboard-sidebar">
+    <a class="brand brand-light sidebar-brand" href="{{ url_for('reception.dashboard') }}">
+      <span class="brand-mark"><i class="bi bi-plus-lg"></i></span>
+      <span><strong>AsterCare</strong><small>HOSPITAL</small></span>
+    </a>
+    <nav>
+      <a href="{{ url_for('reception.dashboard') }}"><i class="bi bi-grid"></i>Dashboard</a>
+      <a class="active" href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i>Departments</a>
+    </nav>
+  </aside>
+  <section class="dashboard-main">
+    <div class="dashboard-top">
+      <div><span>Administration</span><h1>Departments</h1></div>
+      <a class="btn btn-primary" href="{{ url_for('admin.department_form') }}">Add department</a>
+    </div>
+    <section class="dashboard-card mt-4">
+      <div class="table-responsive">
+        <table class="table appointment-table">
+          <thead>
+            <tr><th>Department</th><th>Description</th><th>Doctors</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for department in departments %}
+            <tr>
+              <td><strong>{{ department.name }}</strong></td>
+              <td>{{ department.description or '—' }}</td>
+              <td>{{ department.doctors|length }}</td>
+              <td>
+                <span class="status {{ 'status-confirmed' if department.is_active else 'status-cancelled' }}">
+                  {{ 'Active' if department.is_active else 'Inactive' }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a class="icon-action" href="{{ url_for('admin.department_form', department_id=department.id) }}"><i class="bi bi-pencil"></i></a>
+                  <form method="post" action="{{ url_for('admin.toggle_department', department_id=department.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="icon-action border" title="Toggle department status"><i class="bi bi-toggle-on"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center py-5">No departments found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}

@@ -62,7 +62,4 @@ document.addEventListener("DOMContentLoaded", function () {
     loadAvailability(true);
   });
 
-  if (doctorSelect.value) {
-    loadAvailability(false);
-  }
 });

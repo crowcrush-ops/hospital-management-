@@ -112,9 +112,15 @@ def appointments():
     if status:
         query = query.filter_by(status=status)
     if doctor_id:
-        query = query.filter_by(doctor_id=int(doctor_id))
+        try:
+            query = query.filter_by(doctor_id=int(doctor_id))
+        except ValueError:
+            doctor_id = ""
     if appointment_date:
-        query = query.filter(AppointmentRequest.preferred_date == date.fromisoformat(appointment_date))
+        try:
+            query = query.filter(AppointmentRequest.preferred_date == date.fromisoformat(appointment_date))
+        except ValueError:
+            appointment_date = ""
     pagination = query.order_by(AppointmentRequest.created_at.desc()).paginate(page=page, per_page=15, error_out=False)
     doctors = Doctor.query.filter_by(is_available=True).order_by(Doctor.name).all()
     return render_template(
@@ -143,10 +149,14 @@ def appointment_details(appointment_id):
     if request.method == "POST":
         if "status" in request.form and status_form.validate_on_submit():
             old_status = appointment.status
-            if status_form.status.data != old_status:
+            rescheduled_date = status_form.rescheduled_date.data
+            if rescheduled_date and rescheduled_date < date.today():
+                flash("The rescheduled date cannot be in the past.", "danger")
+                return redirect(url_for("reception.appointment_details", appointment_id=appointment.id))
+            if status_form.status.data != old_status or (rescheduled_date and rescheduled_date != appointment.rescheduled_date):
                 new_status = status_form.status.data
-                if status_form.rescheduled_date.data:
-                    appointment.rescheduled_date = status_form.rescheduled_date.data
+                if rescheduled_date:
+                    appointment.rescheduled_date = rescheduled_date
                     new_status = "Rescheduled"
                 appointment.status = new_status
                 if new_status in ("Confirmed", "Waiting", "Rescheduled"):
@@ -254,7 +264,7 @@ def queue_action(entry_id, action):
             QueueEntry.id != entry.id,
         ).first()
         if active:
-            flash(f"Dr. {entry.doctor.name} is already consulting token {active.token_number}. Complete it before calling another patient.", "warning")
+            flash(f"{entry.doctor.name} is already consulting token {active.token_number}. Complete it before calling another patient.", "warning")
             return redirect(url_for("reception.queue", doctor=entry.doctor_id))
         entry.status = "In Consultation"
         entry.called_at = datetime.now(timezone.utc)

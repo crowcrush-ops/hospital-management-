@@ -18,7 +18,7 @@ def send_status_notification(appointment, status, note=None):
         f"Dear {appointment.patient_name},\n\n"
         f"Your appointment status has been updated to: {status}\n"
         f"Reference ID: {appointment.reference_number}\n"
-        f"Doctor: Dr. {appointment.doctor.name}\n"
+        f"Doctor: {appointment.doctor.name}\n"
         f"Appointment date: {date_value.strftime('%d %B %Y')}\n"
     )
     if appointment.preferred_time:
