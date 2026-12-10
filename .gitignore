@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+backend/.venv/
+
+# Environment and secrets
+.env
+backend/.env
+
+# Local database and runtime files
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+instance/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

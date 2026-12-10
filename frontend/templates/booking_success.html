@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed | AsterCare Hospital{% endblock %}
+{% block content %}
+<section class="success-section"><div class="container"><div class="success-card"><div class="success-icon"><i class="bi bi-check-lg"></i></div><span>Appointment request received</span><h1>Thank you for choosing AsterCare</h1><p>Your request has been submitted successfully. Our receptionist will contact you to confirm the appointment.</p>{% if reference %}<div class="reference-box"><small>Appointment reference</small><strong>{{ reference }}</strong></div>{% endif %}<div class="d-flex gap-3 justify-content-center flex-wrap"><a class="btn btn-primary" href="{{ url_for('public.home') }}">Return home</a><a class="btn btn-outline-primary" href="{{ url_for('public.book') }}">Book another</a></div></div></div></section>
+{% endblock %}

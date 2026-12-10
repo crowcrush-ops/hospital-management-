@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Our Doctors | AsterCare Hospital{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span>Our specialists</span><h1>Meet the team behind your care</h1><p>Experienced doctors, working together for better outcomes.</p></div></section>
+<section class="section"><div class="container"><div class="row g-4">
+{% for doctor in doctors %}
+<div class="col-md-6 col-lg-3"><article class="doctor-card doctor-card-large"><div class="doctor-photo"><img src="{{ doctor.photo_url or url_for('static', filename='images/doctor-placeholder.svg') }}" alt="{{ doctor.name }}"></div><div class="doctor-info"><p>{{ doctor.specialization }}</p><h3>{{ doctor.name }}</h3><span class="doctor-meta">{{ doctor.qualification }}</span><span class="doctor-meta"><i class="bi bi-hospital"></i> {{ doctor.department.name }}</span><span class="doctor-meta"><i class="bi bi-award"></i> {{ doctor.experience }} years experience</span><p class="doctor-description">{{ doctor.description }}</p><a href="{{ url_for('public.book') }}?doctor={{ doctor.id }}">Book appointment</a></div></article></div>
+{% else %}<div class="col-12 text-center"><p>No doctors are currently available.</p></div>{% endfor %}
+</div></div></section>
+{% endblock %}

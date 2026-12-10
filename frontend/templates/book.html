@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Book an Appointment | AsterCare Hospital{% endblock %}
+{% block content %}
+<section class="booking-section"><div class="container"><div class="row justify-content-center"><div class="col-xl-10"><div class="booking-shell"><div class="booking-aside"><span>Patient services</span><h2>Request an appointment</h2><p>No account required. Our receptionist will contact you to confirm your visit.</p><div class="booking-points"><div><i class="bi bi-shield-check"></i><span><strong>Secure details</strong><small>Your information is handled confidentially</small></span></div><div><i class="bi bi-clock"></i><span><strong>Quick response</strong><small>Our team will get back to you promptly</small></span></div></div></div><div class="booking-form-wrap"><div class="form-heading"><h1>Appointment details</h1><p>Fields marked * are required</p></div>
+<form method="post" novalidate>
+{{ form.hidden_tag() }}
+<div class="row g-3">
+<div class="col-md-8"><label class="form-label" for="{{ form.patient_name.id }}">Patient name *</label>{{ form.patient_name(class="form-control", placeholder="Full name") }}{% for error in form.patient_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-4"><label class="form-label" for="{{ form.age.id }}">Age *</label>{{ form.age(class="form-control", placeholder="Years", min="1", max="120") }}{% for error in form.age.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-6"><label class="form-label" for="{{ form.gender.id }}">Gender *</label>{{ form.gender(class="form-select") }}{% for error in form.gender.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-6"><label class="form-label" for="{{ form.doctor_id.id }}">Preferred doctor *</label>{{ form.doctor_id(class="form-select") }}{% for error in form.doctor_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-6"><label class="form-label" for="{{ form.preferred_date.id }}">Available date *</label>{{ form.preferred_date(class="form-select", id="preferredDate") }}{% for error in form.preferred_date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-6"><label class="form-label" for="{{ form.preferred_time.id }}">Available time *</label>{{ form.preferred_time(class="form-select", id="preferredTime") }}{% for error in form.preferred_time.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-6"><label class="form-label" for="{{ form.email.id }}">Email address *</label>{{ form.email(class="form-control", type="email", placeholder="name@example.com") }}{% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+<div class="col-md-6"><label class="form-label" for="{{ form.phone.id }}">Phone number *</label>{{ form.phone(class="form-control", type="tel", placeholder="+91 XXXXX XXXXX") }}{% for error in form.phone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+</div><button class="btn btn-primary btn-lg w-100 mt-4" type="submit"><span>Submit appointment</span><i class="bi bi-arrow-right ms-2"></i></button>
+</form></div></div></div></div></div></section>
+{% endblock %}
