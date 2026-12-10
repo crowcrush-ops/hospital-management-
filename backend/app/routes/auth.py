@@ -3,6 +3,7 @@ from flask_login import login_required, login_user, logout_user
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
 from wtforms.validators import DataRequired, Email
+from urllib.parse import urlsplit
 
 try:
     from ..models import Staff
@@ -26,6 +27,10 @@ def login():
         if staff and staff.is_active and staff.check_password(form.password.data):
             login_user(staff)
             next_page = request.args.get("next")
+            if next_page:
+                parsed = urlsplit(next_page)
+                if parsed.scheme or parsed.netloc:
+                    next_page = None
             return redirect(next_page or url_for("reception.dashboard"))
         flash("Invalid email or password.", "danger")
     return render_template("login.html", form=form)

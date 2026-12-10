@@ -41,6 +41,7 @@ class DepartmentForm(FlaskForm):
 
 
 @admin_bp.route("/")
+@admin_bp.route("")
 @login_required
 def admin_index():
     if current_user.role not in ("admin", "administrator"):
